@@ -131,3 +131,6 @@ body.doc-page main{max-width:760px;margin:0 auto;padding:24px;line-height:1.6;fo
 #sync-info{display:block;width:100%;margin:16px 0 0;padding:8px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;font-size:11px;text-align:left;white-space:normal}
 #sync-info:hover{background:#e8e8eb;color:var(--ink)}
 body.sidebar-small #sync-info{display:none}
+
+/* V0.17.1 : jours en étape 715 */
+.stage-age{display:block;font-size:.8em;color:#8a5a00;font-weight:600;white-space:nowrap}

@@ -49,3 +49,7 @@ function summarize(key, rows) {
     amountSource: known ? 'Total des ' + rows.length + ' lignes de l’engagement' : 'Total incomplet : au moins une ligne sans montant',
   };
 }
+
+// V0.17.1 : ancienneté en étape 715. Op@le n'extrait pas l'historique des étapes : on prend la date comptable
+// la plus récente des écritures DP de la ligne (approximation validée par l'utilisateur).
+export function stageAge(r,today=new Date()){if(r.values[5]!=='715')return null;let best=null;for(const e of r.postings||[]){const m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(e.date||'');if(!m)continue;const d=new Date(+m[3],m[2]-1,+m[1]);if(!best||d>best.d)best={d,text:m[0]};}if(!best)return null;const t=new Date(today.getFullYear(),today.getMonth(),today.getDate());return {date:best.text,days:Math.max(0,Math.round((t-best.d)/864e5))};}
