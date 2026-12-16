@@ -134,3 +134,19 @@ body.sidebar-small #sync-info{display:none}
 
 /* V0.17.1 : jours en étape 715 */
 .stage-age{display:block;font-size:.8em;color:#c62828;font-weight:600;white-space:nowrap}
+
+/* V0.18.0 : barre d'étapes, deux cartes, périmètre dans le menu */
+.stage-body.stage-body-bar{display:block!important}
+.stage-bar-wrap{margin:4px 0 14px}
+.stage-bar-head{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.stage-bar-head strong{font-size:22px}
+.stage-bar-head span{color:var(--muted);font-size:13px}
+.stage-bar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#eee;gap:2px}
+.stage-seg{min-width:6px;flex-basis:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden}
+.stage-seg[aria-pressed=true]{outline:3px solid #222;outline-offset:-3px}
+.stage-seg.stage-muted{opacity:.35}
+.financial-summary.financial-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#scope-box{display:grid;grid-template-columns:1fr 80px;gap:6px;margin:0 0 14px;padding:8px;border:1px solid var(--line);border-radius:10px}
+#scope-box label{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted);margin:0}
+#scope-box input{width:100%;min-width:0;padding:4px 6px;font-size:13px;margin:0}
+body.sidebar-small #scope-box{display:none}
