@@ -115,3 +115,6 @@ body.doc-page main{max-width:760px;margin:0 auto;padding:24px;line-height:1.6;fo
 .financial-sub{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .ej-scroll td.ej-past{white-space:normal;line-height:1.3}
 .financial-tile[aria-pressed="true"]{outline:2px solid #7955b5;outline-offset:2px}
+.ej-scroll td[data-col="6"].ej-named .ej-link{display:inline-block;max-width:calc(100% - 22px);vertical-align:middle}
+.ej-scroll .ej-rename{background:none;border:0;color:var(--muted);padding:0 2px;margin:0;cursor:pointer;font-size:12px}
+.ej-scroll .ej-rename:hover{color:#7955b5}
