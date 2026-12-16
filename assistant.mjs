@@ -129,6 +129,71 @@ const DICO = {
   '035': 'publicite flyer affiche plaquette impression'
 };
 
+
+// V0.14.5 : mots supplémentaires du quotidien (ajoutés aux listes ci-dessus).
+const EXTRA = {
+  '134': 'cadre cadre-photo sous-verre porte-document porte-vue protege-document bannette trieur corbeille-courrier boite-archive archive dateur numeroteur elastique punaise aimant ' +
+         'pochette-plastique etiquette badge-nominatif porte-badge lanyard tour-de-cou cordon calendrier agenda planning ephemeride taille-crayon compas rapporteur equerre perforatrice ' +
+         'degrafeuse cutter pate-adhesive patafix velleda feutre-effacable brosse-tableau craie',
+  '133': 'papier-couleur bristol canson papier-dessin papier-photo carte-visite chemise-cartonnee sous-chemise kraft',
+  '129': 'trousse cartable compas-scolaire cahier-eleve copie-double copie-simple',
+  '053': 'jeu jouet puzzle maquette globe carte-geographique poster frise dictionnaire atlas materiel-pedagogique',
+  '054': 'impression-3d imprimante-3d filament drone lego kit-robotique',
+  '052': 'microscope loupe balance-precision thermometre-labo becher erlenmeyer pipette eprouvette blouse-labo',
+  '050': 'plot cerceau chasuble sifflet chronometre filet panier-basket but cage tatami trampoline velo kayak escalade',
+  '049': 'partition piano clavier-musique batterie-musique ukulele flute pupitre-musique',
+  '001': 'loisir foyer baby-foot ping-pong jeu-societe',
+  '055': 'cosmetique maquillage coiffure esthetique vernis',
+  '061': 'animal croquette aquarium',
+  '068': 'couture fer-repasser machine-coudre fil aiguille tissu',
+  '079': 'lave-linge seche-linge buanderie',
+  '080': 'diable transpalette etagere rayonnage stockage escabeau echelle',
+  '069': 'four refrigerateur frigo congelateur lave-vaisselle micro-onde plaque-cuisson friteuse trancheuse robot-cuisine bain-marie chambre-froide',
+  '009': 'plat bac-gastro saladier bol assiette verre-cantine carafe plateau spatule fouet',
+  '007': 'paille sachet sac-papier boite-repas',
+  '071': 'brancard fauteuil-roulant defibrillateur tensiometre',
+  '138': 'trousse-secours doliprane compresse thermometre gel-hydroalcoolique',
+  '066': 'pile-bouton spot lampe projecteur-led tube-led interrupteur cable-electrique multiprise',
+  '065': 'parquet carrelage faience plinthe enduit pinceau rouleau-peinture',
+  '073': 'chauffe-eau siphon tuyau evier douche',
+  '075': 'crochet charniere poignee equerre-fixation colle-forte silicone',
+  '077': 'badge-porte ferme-porte canon verrou',
+  '076': 'store volet',
+  '152': 'rideau voilage store-interieur couverture oreiller couette serviette-bain gant-toilette housse',
+  '153': 'veste polaire tee-shirt pantalon-travail tenue',
+  '144': 'gilet-jaune casque-protection bouchon-oreille surchaussure charlotte',
+  '140': 'panneau-securite plan-evacuation pictogramme',
+  '032': 'plaque-porte enseigne kakemono totem',
+  '035': 'banderole carte-voeux invitation brochure depliant goodies',
+  '121': 'banc tabouret estrade tableau-liege tableau-affichage vitrine',
+  '114': 'canape fauteuil-accueil table-basse banque-accueil porte-manteau decoration plante-verte',
+  '115': 'lampe-bureau caisson-bureau bureau-direction coffre armoire-forte',
+  '120': 'paillasse etabli-classe',
+  '122': 'etabli servante-atelier',
+  '067': 'scie tour-atelier fraiseuse ponceuse',
+  '072': 'cle-plate niveau metre visseuse-perceuse',
+  '064': 'sel-deneigement deneigement',
+  '105': 'radio sono sonorisation amplificateur',
+  '107': 'disque-dur ssd memoire webcam hub adaptateur hdmi rallonge-hdmi cable-reseau routeur borne-wifi',
+  '110': 'imprimante scanner laptop',
+  '111': 'ecran-projection appareil-photo camescope',
+  '031': 'telephone-portable smartphone standard-telephonique',
+  '029': 'lettre-recommandee recommande chronopost',
+  '043': 'documentation-pedagogique fichier-pedagogique',
+  '044': 'code-education documentation-administrative',
+  '058': 'animateur auteur comedien musicien',
+  '161': 'piscine patinoire bowling parc zoo exposition concert',
+  '172': 'stage-formation',
+  '170': 'colloque seminaire congres',
+  '171': 'cadeau-depart fleur-reception gerbe repas-fin-annee',
+  '175': 'association-sportive unss',
+  '181': 'droit-auteur reproduction',
+  '177': 'divers prestation-diverse',
+  '103': 'travaux-divers',
+  '087': 'entretien-divers'
+};
+for (const [k, v] of Object.entries(EXTRA)) DICO[k] = (DICO[k] ? DICO[k] + ' ' : '') + v;
+
 // Index : mot (ou paire de mots « location-photocopieur ») → codes d'article.
 const dico = new Map();
 for (const [suffix, list] of Object.entries(DICO)) for (const entry of list.split(' ')) {
@@ -187,7 +252,58 @@ export function learnHistory(history) {
 const plural = (n, s) => n + ' ' + s + (n > 1 ? 's' : '');
 
 // Recherche. Renvoie les articles classés, chacun avec ses raisons (« pourquoi »).
+// Distance d'édition (fautes de frappe) entre deux mots courts.
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Tous les mots que l'assistant connaît : dictionnaire, référentiel, vos libellés et fournisseurs.
+function vocabulary(learned) {
+  const v = new Set();
+  for (const k of dico.keys()) k.split(' ').forEach(w => v.add(w));
+  for (const a of catalogue) words([a.label, a.short, a.category].join(' ')).forEach(w => v.add(w));
+  for (const h of learned.articles.values()) h.words.forEach(w => v.add(w));
+  for (const ws of learned.supplierWords.values()) ws.forEach(w => v.add(w));
+  return v;
+}
+// Mot inconnu → mot connu le plus proche (1 faute dès 4 lettres, 2 fautes dès 8 lettres).
+function correct(w, vocab) {
+  if (w.length < 4 || /^\d+$/.test(w) || [...vocab].some(t => wordHit(w, t))) return w;
+  const max = w.length >= 8 ? 2 : 1;
+  let best = w, bestD = max + 1;
+  for (const t of vocab) { if (t.length < 3) continue; const d = editDistance(w, t); if (d < bestD) { best = t; bestD = d; } }
+  return best;
+}
+// Articles généraux proposés quand rien ne correspond (à confirmer dans Op@le).
+const FALLBACK = ['134', '053', '129', '087', '177', '072', '121', '103'].map(x => 'ND000000000' + x);
+
 export function searchArticles(q, kind = 'achat', history = null, supplier = '', learned = learnHistory(history)) {
+  const results = searchCore(q, kind, history, supplier, learned);
+  if (results.length || !words(q).length) return results;
+  // 1. Fautes de frappe : « ramete » → « ramette ».
+  const vocab = vocabulary(learned), fixed = allWords(q).map(w => correct(w, vocab));
+  const changed = allWords(q).map((w, i) => [w, fixed[i]]).filter(([a, b]) => a !== b);
+  if (changed.length) {
+    const again = searchCore(fixed.join(' '), kind, history, supplier, learned);
+    if (again.length) { again.corrected = changed.map(([, b]) => b); return again; }
+  }
+  // 2. Mot inconnu : vos articles les plus utilisés, puis les articles généraux.
+  const yours = searchCore('', kind, history, supplier, learned).slice(0, 5);
+  const general = catalogue.filter(a => a.kind === kind && FALLBACK.includes(a.code) && !yours.some(y => y.code === a.code))
+    .sort((x, y) => FALLBACK.indexOf(x.code) - FALLBACK.indexOf(y.code))
+    .map(a => { const h = learned.articles.get(a.code); return {...a, score: 0, coverage: 0, used: h?.count || 0, withSupplier: 0, lastUse: h ? h.lastPaid || h.last : null, why: ['article général, à confirmer']}; });
+  const out = [...yours.map(r => ({...r, why: ['parmi vos articles les plus utilisés', ...r.why.filter(w => !/^utilisé dans/.test(w))]})), ...general];
+  out.fallback = true;
+  return out;
+}
+
+function searchCore(q, kind, history, supplier, learned) {
   const qs = words(q), all = allWords(q);
   // Paires de mots (« location photocopieur », « produit entretien »), puis mots seuls.
   const keys = [...all.slice(1).map((w, i) => all[i] + ' ' + w), ...qs];
