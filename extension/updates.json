@@ -1,7 +1,13 @@
 {
   "addons": {
     "depenses@scolaone.fr": {
-      "updates": []
+      "updates": [
+        {
+          "version": "0.14.4",
+          "update_link": "https://depenses.scolaone.fr/extension/scolaone-depenses-0.14.4.xpi",
+          "update_hash": "sha256:49b32ea45ed0675be16b5e80d3fef4b4b427c01948554e598c3618b3193f77db"
+        }
+      ]
     }
   }
 }

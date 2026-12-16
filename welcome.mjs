@@ -6,7 +6,7 @@ import {extensionVersion} from './bridge.mjs';
 export const XPI = 'extension/scolaone-depenses.xpi';
 
 async function xpiAvailable() {
-  if (location.protocol !== 'https:') return false;
+  if (!/^https?:$/.test(location.protocol)) return false; // le fichier est signé par Mozilla : son intégrité ne dépend pas du https
   try { return (await fetch(XPI, {method: 'HEAD', cache: 'no-store'})).ok; } catch { return false; }
 }
 
