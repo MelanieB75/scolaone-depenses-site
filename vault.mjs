@@ -1,0 +1,6 @@
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(password,salt){let k=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+export async function seal(data,password){if(password.length<12)throw Error('Mot de passe : 12 caractères minimum');let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(password,salt),enc.encode(JSON.stringify(data)));return {format:'scolaone-aes-v1',salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher))};}
+export async function openVault(x,password){if(x.format!=='scolaone-aes-v1')throw Error('Format chiffré inconnu');let salt=un64(x.salt),iv=un64(x.iv);if(salt.length!==16||iv.length!==12)throw Error('Enveloppe invalide');try{return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key(password,salt),un64(x.cipher))));}catch{throw Error('Mot de passe incorrect ou sauvegarde altérée');}}
