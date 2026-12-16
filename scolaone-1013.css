@@ -150,3 +150,6 @@ body.sidebar-small #sync-info{display:none}
 #scope-box label{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted);margin:0}
 #scope-box input{width:100%;min-width:0;padding:4px 6px;font-size:13px;margin:0}
 body.sidebar-small #scope-box{display:none}
+
+/* V0.18.1 : Reste à payer grisé */
+.stage-card .financial-summary.financial-two > .financial-tile:nth-child(2){background:#EEEEF0!important;}
