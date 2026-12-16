@@ -103,3 +103,14 @@ body[data-appearance=large]{font-size:17px;--stage-label:19px;--stage-amount:21p
 .site-footer a{color:#4b3486}
 body.doc-page{display:block}
 body.doc-page main{max-width:760px;margin:0 auto;padding:24px;line-height:1.6;font-size:14px}
+/* V0.16.0 : Suivi des dépenses — regroupement par EJ, alertes, exercices antérieurs, reste à payer */
+.ej-options{display:inline-flex;align-items:center;gap:12px;margin-left:16px}
+.ej-options select{padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ej-options label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ej-scroll .ej-toggle{background:none;color:var(--ink);border:0;padding:0;margin:0;font-weight:650;cursor:pointer}
+.ej-scroll tr.ej-group td{font-weight:600}
+.ej-scroll tr.ej-child td{background:#fafafa;color:#4a4a50}
+.ej-scroll tr.ej-child td[data-col="1"]{padding-left:22px}
+.ej-scroll td.ej-past{color:var(--muted);font-style:italic}
+.financial-sub{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.ej-scroll td.ej-past{white-space:normal;line-height:1.3}
