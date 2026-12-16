@@ -1,7 +1,7 @@
 import {accountingStats} from './accounting.mjs';
 import {dateKey} from './engagements.mjs';
 const palette=['#EBD8A5','#CDBBE9','#B8CDEF','#A8D9C3','#E8BBD3','#D5D5D5'];
-export const labels={'194':'194 : En attente de signature de l’EJ par l’ordonnateur','300':'300 : BDC édité, en attente de service fait','670':'670 : En attente de paiement','703':'703 : Rejet','707':'707 : En attente de signature de la demande de paiement par l’ordonnateur','715':'715 : DP prise en charge par l’agent comptable','890':'890 : DP prise en charge par l’agent comptable','940':'940 : Demande de paiement payée'};
+export const labels={'194':'194 : En attente de signature de l’EJ par l’ordonnateur','300':'300 : BDC édité, en attente de service fait','670':'670 : En attente de paiement','703':'703 : Rejet','707':'707 : En attente de signature de la demande de paiement par l’ordonnateur','715':'715 : DP en attente de prise en charge par l’agent comptable','890':'890 : DP prise en charge par l’agent comptable','940':'940 : Demande de paiement payée'};
 export const colors={'194':'#E9DDF5','300':'#DFDFF5','670':'#D8E3F5','703':'#D5E5F4','707':'#D2E8F2','715':'#CDEBE9','890':'#C5E8DB','940':'#B0DCC6'};const countColors={'194':'#8053A5','300':'#6560A5','670':'#466CA5','703':'#3B7098','707':'#32758D','715':'#287D80','890':'#287A64','940':'#206A49'};const color=(b,i)=>colors[b.stage]||palette[i%palette.length];
 export function stageStats(rows,year,clca,accounting){
  const groups=new Map();for(const r of rows){if(r.values[5]==='970')continue;if(!groups.has(r.key))groups.set(r.key,[]);groups.get(r.key).push(r);}
