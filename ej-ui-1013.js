@@ -1,9 +1,9 @@
 import {send} from './bridge.mjs';
 import {dashboard,stageStats,labels,colors} from './stage-chart-1013.mjs';
 import {pdfViewer} from "./pdf-view.js";
-import {columns,records,filtered,csvExport,initialLimit,increments,nextLimit,selectRows,quickState} from './engagements.mjs';
-export function ejUI({b,accounting,year,view,el,state,read,save}){
- const rows=records(b,accounting),pref=state.ejPrefsV086||{},defaults=[76,92,65,68,76,45,220,100,150,60,95,78];
+import {columns,records,fullNames,filtered,csvExport,initialLimit,increments,nextLimit,selectRows,quickState} from './engagements.mjs';
+export function ejUI({b,accounting,invoices,year,view,el,state,read,save}){
+ const rows=records(b,accounting,fullNames(invoices)),pref=state.ejPrefsV086||{},defaults=[76,92,65,68,76,45,220,100,150,60,95,78];
  let limit=initialLimit,step=increments.includes(pref.step)?pref.step:100,sort=0,desc=true,filters=columns.map(()=>''),visible=columns.map((_,i)=>i!==4),widths=defaults.map((w,i)=>Math.max(45,Math.min(600,Number((i===6&&!state.ejSupplierWidthV104)?w:pref.widths?.[i])||w)));
  const root=el('div','',view);root.className='ej-module';let chartFilter=null;const stats=stageStats(rows,year??b.year,b,accounting);const clearChart=dashboard(root,stats,(keys)=>{chartFilter=keys;quick="all";selected="";choice.value="";for(const x of stageCards.children)x.setAttribute("aria-pressed","false");limit=initialLimit;show();});const tools=el('div','',root);tools.className='ej-tools';
  const action=(label,fn,parent)=>{let x=el('button',label,parent);x.type='button';x.onclick=fn;return x;};
