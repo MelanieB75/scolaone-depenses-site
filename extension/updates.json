@@ -11,6 +11,11 @@
           "version": "0.15.0",
           "update_link": "https://depenses.scolaone.fr/extension/scolaone-depenses-0.15.0.xpi",
           "update_hash": "sha256:1e61430f6a2cea8c93956ced100f7a4b813a379ac5461d67c1a166aee3cfd7b9"
+        },
+        {
+          "version": "0.16.0",
+          "update_link": "https://depenses.scolaone.fr/extension/scolaone-depenses-0.16.0.xpi",
+          "update_hash": "sha256:47dfa6990a29ba5c170836c85645c9f716329b6aa70118425a4a3f1758cb64d1"
         }
       ]
     }
