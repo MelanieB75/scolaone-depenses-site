@@ -18,6 +18,11 @@ const SERVICES = {AP: 'Activités pédagogiques', VE: "Vie de l'élève", ALO: '
 const isAmortCode = s => /(^|\s)0AMOR/i.test(tidy(s));
 const isDgfCode = s => /(^|\s)0DGF$/i.test(tidy(s));
 const prefsBy = {};
+// V0.24.0 : origine des fonds d'après le code d'activité (0TA… taxe d'apprentissage ; autres 0… fonds propres ; 1… État ; 2… collectivités).
+export const ORIGINS = [['fp', 'Fonds propres (dont DGF)'], ['ta', 'Taxe d’apprentissage'], ['etat', 'Aides État'], ['coll', 'Aides collectivités'], ['autre', 'Autres']];
+export const originOf = code => { const c = String(code || '').trim().toUpperCase(); return c.startsWith('0TA') ? 'ta' : c[0] === '0' ? 'fp' : c[0] === '1' ? 'etat' : c[0] === '2' ? 'coll' : 'autre'; };
+// Origine à appliquer à l'ouverture de la page Budget (clic depuis l'Accueil).
+export function presetOrigin(o, mode = 'budget') { const p = prefsBy[mode]; if (p) Object.assign(p, {origin: o, service: '', domaine: '', activite: '', q: ''}); else prefsBy['pending-' + mode] = o; }
 
 // Lignes du budget regroupées par activité, avec le détail par compte.
 export function execLeaves(b) {
@@ -80,7 +85,8 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
   const leaves = execLeaves(b).filter(l => !(titresMode && l.dgf && !l.dep));
   if (titresMode) for (const l of leaves) if (l.dgf) l.rec = null;
   if (!leaves.length) { el('p', 'Aucun budget importé pour ce périmètre.'); return; }
-  const prefs = prefsBy[mode] ||= {service: '', domaine: '', activite: '', q: '', depOnly: false, recOnly: titresMode, open: new Map(), all: false};
+  const prefs = prefsBy[mode] ||= {service: '', domaine: '', activite: '', origin: '', q: '', depOnly: false, recOnly: titresMode, open: new Map(), all: false};
+  if (prefsBy['pending-' + mode]) { prefs.origin = prefsBy['pending-' + mode]; delete prefsBy['pending-' + mode]; }
   const root = el('section', '', view); root.className = 'x-exec';
   const top = el('div', '', root); top.className = 'x-top';
   el('h3', titresMode ? 'Reste à recetter par activité' : 'Exécution budgétaire détaillée', top);
@@ -90,10 +96,10 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
   mkBtn('Tout replier', () => { prefs.all = false; prefs.open.clear(); show(); }, acts);
   const bar = el('div', '', root); bar.className = 'x-filters';
   const sel = (label, key) => { const w = el('label', '', bar); el('span', label, w); const s = el('select', '', w); s.onchange = () => { prefs[key] = s.value; if (key === 'service') prefs.domaine = prefs.activite = ''; if (key === 'domaine') prefs.activite = ''; fill(); show(); }; return s; };
-  const sService = sel('Service', 'service'), sDomaine = sel('Domaine', 'domaine'), sActivite = sel('Activité', 'activite');
+  const sOrigin = sel('Origine', 'origin'), sService = sel('Service', 'service'), sDomaine = sel('Domaine', 'domaine'), sActivite = sel('Activité', 'activite');
   const q = el('input', '', bar); q.type = 'search'; q.placeholder = 'Rechercher un code'; q.setAttribute('aria-label', 'Rechercher un code'); q.value = prefs.q;
   q.oninput = () => { prefs.q = q.value; show(); };
-  const clear = mkBtn('Effacer les filtres', () => { Object.assign(prefs, {service: '', domaine: '', activite: '', q: '', depOnly: false, recOnly: false}); q.value = ''; fill(); show(); }, bar);
+  const clear = mkBtn('Effacer les filtres', () => { Object.assign(prefs, {service: '', domaine: '', activite: '', origin: '', q: '', depOnly: false, recOnly: false}); q.value = ''; fill(); show(); }, bar);
   function options(s, values, all, cur, text = v => v) {
     s.replaceChildren(); const o = el('option', all, s); o.value = '';
     for (const v of [...new Set(values.filter(Boolean))].sort((a, c) => a.localeCompare(c, 'fr', {numeric: true}))) { const x = el('option', text(v), s); x.value = v; }
@@ -101,6 +107,7 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
     return s.value;
   }
   function fill() {
+    { sOrigin.replaceChildren(); const o = el('option', 'Toutes', sOrigin); o.value = ''; const have = new Set(leaves.map(l => originOf(l.activite))); for (const [k, lab] of ORIGINS) if (have.has(k)) { const x = el('option', lab, sOrigin); x.value = k; } if (!have.has(prefs.origin)) prefs.origin = ''; sOrigin.value = prefs.origin; }
     prefs.service = options(sService, leaves.map(l => l.service), 'Tous', prefs.service, v => (leaves.find(l => l.service === v)?.serviceLabel ? leaves.find(l => l.service === v).serviceLabel + ' (' + v + ')' : v));
     const inS = leaves.filter(l => !prefs.service || l.service === prefs.service);
     prefs.domaine = options(sDomaine, inS.map(l => l.domaine), 'Tous', prefs.domaine);
@@ -113,9 +120,9 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
   note.className = 'x-note';
 
   function show() {
-    clear.hidden = !(prefs.service || prefs.domaine || prefs.activite || prefs.q || prefs.depOnly || prefs.recOnly);
+    clear.hidden = !(prefs.origin || prefs.service || prefs.domaine || prefs.activite || prefs.q || prefs.depOnly || prefs.recOnly);
     const needle = squash(prefs.q);
-    const list = leaves.filter(l => (!prefs.service || l.service === prefs.service) && (!prefs.domaine || l.domaine === prefs.domaine)
+    const list = leaves.filter(l => (!prefs.origin || originOf(l.activite) === prefs.origin) && (!prefs.service || l.service === prefs.service) && (!prefs.domaine || l.domaine === prefs.domaine)
       && (!prefs.activite || l.activite === prefs.activite) && (!needle || squash(l.cgr).includes(needle))
       && (!(prefs.depOnly || prefs.recOnly) || (prefs.depOnly && depAlert(l)) || (prefs.recOnly && recAlert(l))));
     const filtered = !clear.hidden;
@@ -267,4 +274,5 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
     dlg.showModal();
   }
   fill(); show();
+  return {setOrigin(o) { Object.assign(prefs, {origin: o, service: '', domaine: '', activite: '', q: ''}); q.value = ''; fill(); show(); root.scrollIntoView({behavior: 'smooth', block: 'start'}); }};
 }
