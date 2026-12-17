@@ -95,7 +95,7 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
   mkBtn('Tout déplier', () => { prefs.all = true; prefs.open.clear(); show(); }, acts);
   mkBtn('Tout replier', () => { prefs.all = false; prefs.open.clear(); show(); }, acts);
   const bar = el('div', '', root); bar.className = 'x-filters';
-  const sel = (label, key) => { const w = el('label', '', bar); el('span', label, w); const s = el('select', '', w); s.onchange = () => { prefs[key] = s.value; if (key === 'service') prefs.domaine = prefs.activite = ''; if (key === 'domaine') prefs.activite = ''; fill(); show(); }; return s; };
+  const sel = (label, key) => { const w = el('label', '', bar); el('span', label, w); const s = el('select', '', w); s.onchange = () => { prefs[key] = s.value; prefs.open.clear(); prefs.all = false; if (key === 'service') prefs.domaine = prefs.activite = ''; if (key === 'domaine') prefs.activite = ''; fill(); show(); }; return s; };
   const sOrigin = sel('Origine', 'origin'), sService = sel('Service', 'service'), sDomaine = sel('Domaine', 'domaine'), sActivite = sel('Activité', 'activite');
   const q = el('input', '', bar); q.type = 'search'; q.placeholder = 'Rechercher un code'; q.setAttribute('aria-label', 'Rechercher un code'); q.value = prefs.q;
   q.oninput = () => { prefs.q = q.value; show(); };
@@ -151,7 +151,8 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
       const act = node(dom.kids, dom.key + '|' + l.cgr, l.activite, {depth: l.domaine ? 3 : 2, leaf: l});
       for (const n of new Set([sec, svc, dom, act])) { n.dep = add(n.dep, l.dep); n.rec = add(n.rec, l.rec); }
     }
-    const isOpen = n => prefs.open.has(n.key) ? prefs.open.get(n.key) : prefs.all || filtered || n.depth === 0;
+    // V0.24.1 : par défaut, seules les sections sont dépliées (même filtré) ; tout s'ouvre seulement avec une alerte cochée ou une recherche de code.
+    const isOpen = n => prefs.open.has(n.key) ? prefs.open.get(n.key) : prefs.all || prefs.depOnly || prefs.recOnly || !!needle || n.depth === 0;
     const sorted = m => [...m.values()].sort((a, c) => a.depth === 0 ? (a.name === 'FONCTIONNEMENT' ? -1 : 1) : a.name.localeCompare(c.name, 'fr', {numeric: true}));
     function cells(tr, kind, v, alertCells) {
       if (!v) { const td = el('td', '–', tr); td.className = 'n x-sep x-none'; for (let i = 0; i < 5; i++) el('td', '', tr); return; }
@@ -274,5 +275,5 @@ export function execUI({view, el, b, clca, accounting, titres, mode = 'budget'})
     dlg.showModal();
   }
   fill(); show();
-  return {setOrigin(o) { Object.assign(prefs, {origin: o, service: '', domaine: '', activite: '', q: ''}); q.value = ''; fill(); show(); root.scrollIntoView({behavior: 'smooth', block: 'start'}); }};
+  return {setOrigin(o) { prefs.open.clear(); Object.assign(prefs, {all: false, origin: o, service: '', domaine: '', activite: '', q: ''}); q.value = ''; fill(); show(); root.scrollIntoView({behavior: 'smooth', block: 'start'}); }};
 }
