@@ -1,5 +1,5 @@
 // Accueil : tableau de bord (V0.17.0). Chaque carte mène à la page concernée.
-import {cents, clean, budgetPresentation} from './core.mjs';
+import {cents, clean, budgetPresentation, amortRow} from './core.mjs';
 import {records, fullNames} from './engagements.mjs';
 import {stageStats} from './stage-chart-1013.mjs';
 import {invoiceRecords} from './invoices.mjs';
@@ -12,6 +12,7 @@ function budget(b) {
   const h = b.headers, idx = h.indexOf('Poste de niveau 2'), s = h.indexOf('CGR de niveau 4');
   const a = Array.from({length: 5}, (_, i) => h.indexOf('Montant colonne ' + (i + 1))), tot = new Map();
   for (const r of b.rows) {
+    if (amortRow(h, r)) continue;
     const k = clean(r[idx]) + ' / ' + clean(r[s]), v = tot.get(k) || [0, 0, 0, 0, 0];
     a.forEach((j, i) => { try { v[i] += cents(r[j]); } catch {} });
     tot.set(k, v);

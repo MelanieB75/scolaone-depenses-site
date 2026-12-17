@@ -13,3 +13,6 @@ export function budgetPresentation(tot){
 }
 
 export const isInvoice=k=>["YGTFBAC","YGFAA3"].includes(k);
+
+// V0.21.2 : ligne budgétaire d'amortissement (activité CGR de niveau 6 commençant par 0AMOR), exclue des pages Budget et Accueil.
+export function amortRow(h,r){const i=h.indexOf('CGR de niveau 6');return i>=0&&/(^|\s)0AMOR/i.test(clean(r[i]).replace(/\s+/g,' ').trim());}
