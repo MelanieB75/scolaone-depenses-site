@@ -7,6 +7,8 @@ const money = n => (n / 100).toLocaleString('fr-FR', {minimumFractionDigits: 2, 
 const euro = n => (n / 100).toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
 const prefs = {level: 'service', value: '', rest: false, open: new Map()};
 // V0.20.3 : les recettes de code d'activité 0DGF ne font pas l'objet d'un titre : exclues de la colonne Recettes.
+// V0.21.1 : amortissements (activité 0AMOR…, ex. 0AMOR, 0AMORSINV) exclus des deux colonnes, comme dans la hiérarchie CGR d'Op@le.
+export const isAmort = l => /(^|\s)0AMOR/i.test((l.activite || l.cgr || '').replace(/\s+/g, ' ').trim());
 export const isDgf = l => /(^|\s)0DGF$/i.test((l.activite || '').replace(/\s+/g, ' ').trim());
 
 export function budgetLines(b) {
@@ -38,7 +40,7 @@ export function budgetLines(b) {
 }
 
 export function budgetUI({view, el, b}) {
-  const lines = budgetLines(b);
+  const lines = budgetLines(b).filter(l => !isAmort(l));
   if (!lines.length) { el('p', 'Aucun budget importé pour ce périmètre.'); return; }
   const root = el('div', '', view); root.className = 'budget2';
   const bar = el('div', '', root); bar.className = 'budget2-filters';
