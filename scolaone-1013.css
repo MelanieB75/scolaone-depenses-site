@@ -153,3 +153,27 @@ body.sidebar-small #scope-box{display:none}
 
 /* V0.18.1 : Reste à payer grisé */
 .stage-card .financial-summary.financial-two > .financial-tile:nth-child(2){background:#EEEEF0!important;}
+
+/* V0.19.0 : page Recettes, budget dépenses / recettes */
+.budget2-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 16px}
+.budget2-filters select{padding:5px 8px;border:1px solid #c9c9cf;border-radius:8px;background:#fff}
+.budget2-rest{display:flex;gap:6px;align-items:center;margin:0 0 0 auto;background:#efe9fb;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+.budget2-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1100px){.budget2-cols{grid-template-columns:1fr}}
+.budget2-col{border:1px solid var(--line,#e4e4e7);border-radius:14px;padding:14px;min-width:0}
+.budget2-col h3{margin:0 0 10px}
+.budget2-cards{display:grid;gap:8px;margin-bottom:12px}
+.budget2-card{border-radius:10px;padding:9px 10px;min-width:0}
+.budget2-card small{display:block;color:#555}
+.budget2-card strong{font-size:16px;white-space:nowrap}
+.budget2-dep .budget2-card{background:#e7e0f7}.budget2-rec .budget2-card{background:#d9f0e7}
+.budget2-dep .budget2-card.hi{outline:2px solid #6b4fa3}.budget2-rec .budget2-card.hi{outline:2px solid #2f7d5b}
+.budget2-col table{width:100%;border-collapse:collapse;font-size:13px}
+.budget2-col th{text-align:left;background:#f1f1f3;padding:6px}
+.budget2-col td{padding:6px;border-bottom:1px solid #eee}
+.budget2-col .n{text-align:right;white-space:nowrap}
+.budget2-bar{height:5px;background:#eee;border-radius:4px;overflow:hidden;margin-top:3px}
+.budget2-bar span{display:block;height:100%}
+.budget2-dep .budget2-bar span{background:#8a6cc4}.budget2-rec .budget2-bar span{background:#3f9d72}
+.budget2-red{color:#c62828;font-weight:700}
+.budget2-note{color:#777;font-size:12px}
