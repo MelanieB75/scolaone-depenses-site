@@ -1,9 +1,12 @@
 // V0.20.0 : suivi des titres de recettes (YGESREC1), sur le modèle du suivi des EJ.
-// Libellés d'étapes non encore confirmés : seuls les codes sont affichés.
 import {cents, clean} from './core.mjs';
 const PALETTE = ['#E3D7F2', '#D5E5F4', '#CDEBE9', '#F3E3C8', '#F6D5DA', '#DDE8C9', '#E2E2E6'];
 const INK = ['#6E4E99', '#3B7098', '#287D80', '#8A5A00', '#A23B4D', '#4F6B23', '#55555C'];
-const DONE = new Set(['903']);
+const DONE = new Set(['830', '903']);
+// V0.20.1 : libellés des étapes, fournis par l'utilisatrice.
+export const LABELS = {'310': 'À prendre en charge par l’agent comptable', '780': 'Pris en charge, en attente d’encaissement', '830': 'Soldé (extinction de la créance)', '903': 'Rejeté par l’agent comptable'};
+const SHORT = {'310': 'À prendre en charge', '780': 'À encaisser', '830': 'Soldé', '903': 'Rejeté'};
+const FIXED = {'310': ['#E3D7F2', '#6E4E99'], '780': ['#D5E5F4', '#3B7098'], '830': ['#CDEBE0', '#24744F'], '903': ['#F6D5DA', '#A23B4D']};
 const euro = n => (n / 100).toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
 const dayKey = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return m ? m[3] + m[2] + m[1] : ''; };
 export function daysSince(s, today = new Date()) {
@@ -28,7 +31,7 @@ export function titresUI({view, el, b}) {
   if (!all.length) { el('p', 'Aucun titre de recettes importé pour ce périmètre.'); return; }
   const root = el('div', '', view); root.className = 'titres';
   const stages = [...new Set(all.map(t => t.stage))].sort((a, c) => a.localeCompare(c, 'fr', {numeric: true}));
-  const color = s => PALETTE[stages.indexOf(s) % PALETTE.length], ink = s => INK[stages.indexOf(s) % INK.length];
+  const color = s => FIXED[s]?.[0] || PALETTE[stages.indexOf(s) % PALETTE.length], ink = s => FIXED[s]?.[1] || INK[stages.indexOf(s) % INK.length];
   let stageFilter = '', quick = 'all', desc = true;
   const head = el('div', '', root); head.className = 'stage-bar-head';
   const count = el('strong', '', head); el('span', 'titres de recettes', head);
@@ -36,9 +39,9 @@ export function titresUI({view, el, b}) {
   const segs = [];
   for (const s of stages) {
     const n = all.filter(t => t.stage === s).length, pct = 100 * n / all.length;
-    const seg = el('span', 'Étape ' + s + (pct >= 8 ? ' · ' + n : ''), bar); seg.className = 'stage-seg';
+    const seg = el('span', pct >= 8 ? s + (SHORT[s] ? ' ' + SHORT[s] : '') + ' · ' + n : pct >= 3 ? s : '', bar); seg.className = 'stage-seg';
     seg.style.flexGrow = String(n); seg.style.background = color(s); seg.style.color = ink(s);
-    seg.title = 'Étape ' + s + ' : ' + n + ' titre(s). Cliquer pour filtrer.'; seg.tabIndex = 0; seg.setAttribute('role', 'button');
+    seg.title = s + (LABELS[s] ? ' : ' + LABELS[s] : '') + ' · ' + n + ' titre(s). Cliquer pour filtrer.'; seg.tabIndex = 0; seg.setAttribute('role', 'button');
     const go = () => { stageFilter = stageFilter === s ? '' : s; show(); };
     seg.onclick = go; seg.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     segs.push([s, seg]);
@@ -74,7 +77,7 @@ export function titresUI({view, el, b}) {
     for (const r of rows) {
       const tr = el('tr', '', t);
       el('td', r.date || '—', tr); el('td', r.title, tr); el('td', r.tr || '—', tr);
-      const st = el('td', '', tr); const pill = el('span', r.stage || '—', st); pill.className = 'titres-pill'; pill.style.background = color(r.stage); pill.style.color = ink(r.stage);
+      const st = el('td', '', tr); const pill = el('span', r.stage || '—', st); pill.className = 'titres-pill'; pill.title = LABELS[r.stage] || '';if (SHORT[r.stage]) el('span', SHORT[r.stage], st).className = 'titres-short'; pill.style.background = color(r.stage); pill.style.color = ink(r.stage);
       const days = DONE.has(r.stage) ? null : daysSince(r.stageDate);
       if (days !== null) { const d = el('small', days + ' j', st); d.className = 'stage-age'; st.title = 'Étape ' + r.stage + ' depuis le ' + r.stageDate + ' (' + days + ' jours)'; }
       el('td', r.debtor || '—', tr); const o = el('td', r.object || '—', tr); o.title = r.object;
