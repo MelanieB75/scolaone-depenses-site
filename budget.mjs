@@ -27,7 +27,7 @@ export function budgetLines(b) {
   // Op@le peut présenter un sens en négatif : on le remet en positif d'après le total ouvert.
   for (const side of ['DEP', 'REC']) {
     const own = lines.filter(l => l.side === side);
-    if (own.reduce((s, l) => s + l.v[0], 0) < 0) for (const l of own) l.v = l.v.map(n => -n);
+    if (own.reduce((s, l) => s + l.v[0], 0) < 0) for (const l of own) l.v = l.v.map(n => -n || 0);
   }
   return lines;
 }
