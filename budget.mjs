@@ -5,7 +5,9 @@ import {cents, clean} from './core.mjs';
 const LEVELS = [['cgr', 'CGR complet'], ['service', 'Service'], ['domaine', 'Domaine'], ['activite', 'Activité']];
 const money = n => (n / 100).toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const euro = n => (n / 100).toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
-const prefs = {level: 'service', value: '', rest: false};
+const prefs = {level: 'service', value: '', rest: false, dgf: false};
+// V0.20.3 : les recettes de code d'activité 0DGF ne font pas l'objet d'un titre : exclues par défaut de la colonne Recettes.
+export const isDgf = l => /(^|\s)0DGF$/i.test((l.activite || '').replace(/\s+/g, ' ').trim());
 
 export function budgetLines(b) {
   if (!b) return [];
@@ -20,7 +22,7 @@ export function budgetLines(b) {
     const service = g(s4), domaine = g(s5), activite = g(s6);
     const key = side + '|' + [service, domaine, activite].join('|');
     let line = map.get(key);
-    if (!line) map.set(key, line = {side, service, domaine, activite, cgr: [service, domaine, activite].filter(Boolean).join(' · ') || 'Sans CGR', v: [0, 0, 0, 0, 0]});
+    if (!line) map.set(key, line = {side, service, domaine, activite, cgr: (activite || domaine || service).replace(/\s+/g, ' ').trim() || 'Sans CGR', v: [0, 0, 0, 0, 0]});
     cols.forEach((j, i) => { if (j >= 0) { try { line.v[i] += cents(r[j]); } catch { /* montant vide */ } } });
   }
   const lines = [...map.values()];
@@ -43,6 +45,8 @@ export function budgetUI({view, el, b}) {
   const value = el('select', '', bar); value.setAttribute('aria-label', 'Valeur du filtre');
   const restLabel = el('label', '', bar); restLabel.className = 'budget2-rest';
   const rest = document.createElement('input'); rest.type = 'checkbox'; restLabel.append(rest, ' Reste à recetter');
+  const dgfLabel = el('label', '', bar); dgfLabel.className = 'budget2-rest budget2-dgf';
+  const dgf = document.createElement('input'); dgf.type = 'checkbox'; dgfLabel.append(dgf, ' Inclure 0DGF'); dgfLabel.title = 'Les recettes 0DGF ne donnent pas lieu à titre de recette : elles sont exclues par défaut.';
   const cols = el('div', '', root); cols.className = 'budget2-cols';
   const pick = l => prefs.level === 'cgr' ? l.cgr : l[prefs.level];
   function fillValues() {
@@ -67,7 +71,7 @@ export function budgetUI({view, el, b}) {
     else rows.sort((a, c) => a.l.cgr.localeCompare(c.l.cgr, 'fr', {numeric: true}));
     if (!rows.length) { el('p', kind === 'REC' && prefs.rest ? 'Rien à recetter pour ce filtre.' : 'Aucune ligne pour ce filtre.', box); return; }
     const t = el('table', '', box), head = el('tr', '', t);
-    const heads = kind === 'DEP' ? ['CGR (service · domaine · activité)', 'Ouvert', 'Engagé', 'Réalisé', 'Disponible'] : ['CGR (service · domaine · activité)', 'Prévu', 'Recetté', 'Reste à recetter'];
+    const heads = kind === 'DEP' ? ['CGR', 'Ouvert', 'Engagé', 'Réalisé', 'Disponible'] : ['CGR', 'Prévu', 'Recetté', 'Reste à recetter'];
     heads.forEach((x, i) => { const th = el('th', x, head); if (i) th.className = 'n'; });
     for (const {l, rest: r} of rows) {
       const tr = el('tr', '', t), td = el('td', l.cgr, tr);
@@ -84,9 +88,10 @@ export function budgetUI({view, el, b}) {
     cols.replaceChildren();
     const list = lines.filter(l => !prefs.value || pick(l) === prefs.value);
     side('Dépenses', 'DEP', list.filter(l => l.side === 'DEP'));
-    side('Recettes', 'REC', list.filter(l => l.side === 'REC'));
+    side('Recettes' + (prefs.dgf ? '' : ' (hors 0DGF)'), 'REC', list.filter(l => l.side === 'REC' && (prefs.dgf || !isDgf(l))));
   }
-  level.value = prefs.level; rest.checked = prefs.rest; fillValues();
+  level.value = prefs.level; rest.checked = prefs.rest; dgf.checked = prefs.dgf; fillValues();
+  dgf.onchange = () => { prefs.dgf = dgf.checked; show(); };
   level.onchange = () => { prefs.level = level.value; prefs.value = ''; fillValues(); show(); };
   value.onchange = () => { prefs.value = value.value; show(); };
   rest.onchange = () => { prefs.rest = rest.checked; show(); };
