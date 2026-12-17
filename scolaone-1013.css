@@ -177,3 +177,17 @@ body.sidebar-small #scope-box{display:none}
 .budget2-dep .budget2-bar span{background:#8a6cc4}.budget2-rec .budget2-bar span{background:#3f9d72}
 .budget2-red{color:#c62828;font-weight:700}
 .budget2-note{color:#777;font-size:12px}
+
+/* V0.20.0 : suivi des titres de recettes */
+.titres{margin-top:6px}
+.titres .stage-bar{margin-bottom:10px}
+.titres-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.titres-tools input{margin-left:auto;min-width:280px}
+.titres-note{color:#444;font-size:13px;margin:6px 0}
+.titres-table{overflow:auto;max-height:70vh;border:1px solid var(--line,#e4e4e7);border-radius:10px}
+.titres-table table{width:100%;border-collapse:collapse;font-size:13px}
+.titres-table th{position:sticky;top:0;background:#f1f1f3;text-align:left;padding:6px;z-index:1}
+.titres-table td{padding:6px;border-bottom:1px solid #eee;vertical-align:top}
+.titres-table td:nth-child(6){max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titres-table .n{text-align:right;white-space:nowrap}
+.titres-pill{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:700;font-size:12px}
