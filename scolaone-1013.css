@@ -194,3 +194,21 @@ body.sidebar-small #scope-box{display:none}
 .titres-short{display:block;font-size:11px;color:#555;white-space:nowrap}
 .titres-cgr{white-space:nowrap}
 .budget2-dgf{margin-left:0!important;background:#e5f3ec}
+
+/* V0.21.0 : arborescence CGR dépliable */
+.budget2-tree td:first-child{white-space:nowrap}
+.budget2-toggle{border:0;background:transparent;cursor:pointer;width:18px;padding:0;margin-right:4px;font-size:12px;color:#555}
+.budget2-toggle-space{display:inline-block;width:22px}
+.budget2-tree tr.budget2-depth0 td{font-weight:700;background:#f7f7f9}
+.budget2-tree tr.budget2-depth1 td{font-weight:600}
+.budget2-scroll{overflow-x:auto}
+.budget2-cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.budget2-tree th,.budget2-tree td{padding:5px 6px}
+.budget2-tree .n{font-variant-numeric:tabular-nums}
+.budget2-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.budget2-tree{font-size:12px}
+.budget2-tree th{white-space:normal;line-height:1.2}
+.budget2-tree th,.budget2-tree td{padding:5px 4px}
+.budget2-col table.budget2-tree{font-size:12px}
+.budget2-col table.budget2-tree th,.budget2-col table.budget2-tree td{padding:5px 3px}
+.budget2-col table.budget2-tree td:first-child{padding-right:8px}
