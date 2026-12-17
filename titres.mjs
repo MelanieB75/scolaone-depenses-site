@@ -26,8 +26,23 @@ export function titresRecords(b) {
       object: g('Objet'), piece: g('N° pièce'), amount};
   });
 }
-export function titresUI({view, el, b}) {
-  const all = titresRecords(b);
+// V0.20.2 : CGR et compte de chaque titre, lus dans les écritures CMCGR de même « Pièce » (N° pièce de YGESREC1).
+export function titreImputations(accounting) {
+  const map = new Map();
+  if (!accounting) return map;
+  const ix = new Map(accounting.headers.map((h, i) => [h, i]));
+  for (const r of accounting.rows) {
+    const g = k => ix.has(k) ? clean(r[ix.get(k)]) : '';
+    const piece = g('Pièce'); if (!piece) continue;
+    let e = map.get(piece); if (!e) map.set(piece, e = {cgr: new Set(), compte: new Set()});
+    const cgr = g('CGR A').replace(/\s+/g, ' ').trim(); if (cgr) e.cgr.add(cgr);
+    if (g('Compte')) e.compte.add(g('Compte'));
+  }
+  return map;
+}
+export function titresUI({view, el, b, accounting}) {
+  const all = titresRecords(b), imp = titreImputations(accounting);
+  for (const t of all) { const e = imp.get(t.piece); t.cgr = e ? [...e.cgr].join(' / ') : ''; t.compte = e ? [...e.compte].join(' / ') : ''; }
   if (!all.length) { el('p', 'Aucun titre de recettes importé pour ce périmètre.'); return; }
   const root = el('div', '', view); root.className = 'titres';
   const stages = [...new Set(all.map(t => t.stage))].sort((a, c) => a.localeCompare(c, 'fr', {numeric: true}));
@@ -59,7 +74,7 @@ export function titresUI({view, el, b}) {
     const needle = q.value.trim().toLowerCase().replace(/[\s\u00a0\u202f]+/g, ' ');
     return all.filter(t => (!stageFilter || t.stage === stageFilter)
       && (quick === 'all' || (quick === 'notr' ? !t.tr : t.classe === quick))
-      && (!needle || [t.title, t.tr, t.stage, t.debtor, t.object, t.piece, euro(t.amount), (t.amount / 100).toFixed(2).replace('.', ',')].join(' ').toLowerCase().replace(/[\s\u00a0\u202f]+/g, ' ').includes(needle)))
+      && (!needle || [t.title, t.tr, t.stage, t.debtor, t.object, t.piece, t.cgr, t.compte, euro(t.amount), (t.amount / 100).toFixed(2).replace('.', ',')].join(' ').toLowerCase().replace(/[\s\u00a0\u202f]+/g, ' ').includes(needle)))
       .sort((a, c) => (desc ? -1 : 1) * (dayKey(a.date).localeCompare(dayKey(c.date)) || a.title.localeCompare(c.title, 'fr', {numeric: true})));
   }
   function show() {
@@ -69,10 +84,10 @@ export function titresUI({view, el, b}) {
     count.textContent = String(rows.length);
     holder.replaceChildren();
     const t = el('table', '', holder), h = el('tr', '', t);
-    ['Date constat.', 'Titre', 'N° de TR', 'Étape', 'Débiteur', 'Objet', 'Montant'].forEach((x, i) => {
+    ['Date constat.', 'Titre', 'N° de TR', 'Étape', 'Débiteur', 'Objet', 'CGR', 'Compte', 'Montant'].forEach((x, i) => {
       const th = el('th', x + (i === 0 ? (desc ? ' ↓' : ' ↑') : ''), h);
       if (i === 0) { th.style.cursor = 'pointer'; th.title = 'Trier par date'; th.onclick = () => { desc = !desc; show(); }; }
-      if (i === 6) th.className = 'n';
+      if (i === 8) th.className = 'n';
     });
     for (const r of rows) {
       const tr = el('tr', '', t);
@@ -81,6 +96,7 @@ export function titresUI({view, el, b}) {
       const days = DONE.has(r.stage) ? null : daysSince(r.stageDate);
       if (days !== null) { const d = el('small', days + ' j', st); d.className = 'stage-age'; st.title = 'Étape ' + r.stage + ' depuis le ' + r.stageDate + ' (' + days + ' jours)'; }
       el('td', r.debtor || '—', tr); const o = el('td', r.object || '—', tr); o.title = r.object;
+      el('td', r.cgr || '—', tr).className = 'titres-cgr'; el('td', r.compte || '—', tr);
       el('td', euro(r.amount), tr).className = 'n';
     }
     note.textContent = rows.length + ' titre' + (rows.length > 1 ? 's' : '') + ' · total ' + euro(rows.reduce((s, r) => s + r.amount, 0)) + (stageFilter ? ' · étape ' + stageFilter : '');
