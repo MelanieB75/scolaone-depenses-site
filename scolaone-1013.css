@@ -270,3 +270,18 @@ body.sidebar-small #scope-box{display:none}
 .x-acts button,.x-filters>button,.x-close{color:#181818!important;background:#fff!important;box-shadow:none}
 .x-acts button:hover,.x-filters>button:hover,.x-close:hover{background:#f3f3f5!important}
 .x-exec table.x-table th,.x-exec table.x-table td{padding:6px 6px}.x-meter{width:40px}.x-exec .x-rate{min-width:84px}.x-exec td.x-name{min-width:190px}
+/* V0.23.0 : évolution sur l'année */
+.evo{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px 12px;margin:8px 0 18px}
+.evo-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.evo-top h3{margin:0}
+.evo-tabs{display:flex;gap:6px}
+.evo-tabs button{color:#181818!important;background:#fff!important;border:1px solid #d4d4d8;border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.evo-tabs button.on{background:#181818!important;color:#fff!important;border-color:#181818}
+.evo-chart{position:relative;margin-top:8px}.evo-chart svg{width:100%;height:auto;display:block}
+.evo-grid{stroke:#ececef;stroke-dasharray:4 4}.evo-zero{stroke:#c9c9cf}
+.evo-ylab,.evo-xlab{font-size:12px;fill:#77777e}.evo-tlab{font-size:12px;fill:#44444a;font-weight:600}
+.evo-budget{fill:none;stroke:#8a8f99;stroke-width:2;stroke-dasharray:7 5}
+.evo-done{fill:none;stroke-width:2.5}
+.evo-today{stroke:#9a9aa0;stroke-dasharray:2 3}.evo-cursor{stroke:#55555c;stroke-width:1}
+.evo-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #d4d4d8;border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:nowrap;font-variant-numeric:tabular-nums}
+.evo-tip div:first-child{font-weight:600}
+.evo-note{font-size:12px;color:var(--muted);margin:6px 0 0}
